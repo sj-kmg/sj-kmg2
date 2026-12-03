@@ -92,13 +92,13 @@ export default function OpsTrend({
                 style={{
                   height: `${h}%`,
                   background: sel
-                    ? 'linear-gradient(180deg, #7aa2ff, #4b7bff)'
+                    ? 'linear-gradient(180deg, #0b9488, #0d6e8c)'
                     : isToday
-                      ? 'linear-gradient(180deg, #22d3ee, #4b7bff)'
+                      ? 'linear-gradient(180deg, #3ab7a6, #0d6e8c)'
                       : s.head === 0
-                        ? 'var(--surface-3)'
-                        : `linear-gradient(180deg, rgba(75,123,255,${s.future ? 0.35 : 0.75}), rgba(75,123,255,0.18))`,
-                  boxShadow: sel || isToday ? '0 0 14px -2px rgba(75,123,255,0.9)' : 'none',
+                        ? 'rgba(15,36,64,0.08)'
+                        : `linear-gradient(180deg, rgba(13,110,140,${s.future ? 0.3 : 0.62}), rgba(13,110,140,0.14))`,
+                  boxShadow: sel || isToday ? '0 6px 14px -6px rgba(13,110,140,0.75)' : 'none',
                 }}
               />
             </button>

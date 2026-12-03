@@ -66,7 +66,7 @@ export function SortButton({
       aria-label={`${label ?? ''} 정렬`}
       title={on ? (ctl.dir === 'asc' ? '오름차순 — 누르면 내림차순' : '내림차순 — 누르면 정렬 해제') : '정렬'}
       className={`ml-1 align-middle text-[10px] leading-none ${
-        on ? 'text-[#82a6ff]' : 'text-slate-300 hover:text-slate-600'
+        on ? 'text-[color:var(--primary-ink)]' : 'text-slate-300 hover:text-slate-600'
       }`}
     >
       {on ? (ctl.dir === 'asc' ? '▲' : '▼') : '⇅'}

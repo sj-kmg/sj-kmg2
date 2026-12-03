@@ -276,7 +276,7 @@ export default function SearchResults({
           <header className="flex items-center gap-2 px-4 py-2.5">
             <span
               aria-hidden
-              className="h-3.5 w-1 shrink-0 rounded-full bg-gradient-to-b from-cyan-300 to-blue-600 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+              className="h-3.5 w-1 shrink-0 rounded-full bg-gradient-to-b from-[#3ab7a6] to-[#0d6e8c]"
             />
             <h3 className="text-sm font-bold text-slate-700">{g.menu}</h3>
             <span className="font-mono text-[10px] text-cyan-500/60">{g.items.length}</span>

@@ -96,7 +96,7 @@ export default function OpsCalendar({
               title={`${ds}${holiday ? ` · ${holiday}` : ''}`}
               className={`flex min-h-[34px] items-center justify-center rounded-lg border px-0.5 py-1 ${
                 isSel
-                  ? 'border-blue-500/70 bg-blue-500/15 shadow-[0_0_16px_-4px_rgba(75,123,255,0.8)]'
+                  ? 'border-[color:var(--primary)] bg-[color:var(--primary)]/10 shadow-[0_6px_14px_-8px_rgba(13,110,140,0.8)]'
                   : 'border-transparent hover:bg-slate-100'
               }`}
             >

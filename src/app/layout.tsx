@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import PwaSetup from "@/components/PwaSetup";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/*
+  화면 글꼴 — 유리 관제탑 테마의 본문체.
+  한글은 이 글꼴에 없어서 globals.css의 뒷순위(맑은 고딕·애플 고딕)가 받는다.
+  숫자와 영문만 이 글꼴로 나오고, 자릿수는 .font-mono 가 고정한다.
+*/
+const uiSans = Plus_Jakarta_Sans({
+  variable: "--font-ui",
   subsets: ["latin"],
 });
 
@@ -25,7 +30,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0891b2",
+  // 유리 관제탑 테마 — 상단 바와 같은 밝은 하늘빛
+  themeColor: "#f3f7fc",
   width: "device-width",
   initialScale: 1,
   // 입력 칸을 눌렀을 때 화면이 확대되지 않도록 (확대 자체는 막지 않는다)
@@ -39,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="ko" className={`${uiSans.variable} h-full antialiased`}>
       <head>
         {/*
           설치 안내(beforeinstallprompt)는 화면이 그려지기 전에 먼저 발생할 수 있어

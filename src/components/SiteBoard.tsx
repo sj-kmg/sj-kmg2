@@ -12,6 +12,7 @@ import {
   workDaysOf,
   type WorkforceEntry,
 } from '@/lib/workforce';
+import LineIcon from './LineIcon';
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -77,8 +78,8 @@ export default function SiteBoard({
 
       {day.entries.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 px-4 py-10 text-center">
-          <p className="text-3xl" aria-hidden>
-            🗓️
+          <p className="text-[color:var(--primary)] opacity-45" aria-hidden>
+            <LineIcon name="calendar" size={34} strokeWidth={1.3} />
           </p>
           <p className="mt-2 text-sm font-medium text-slate-500">이 날짜에 등록된 현장 작업이 없습니다</p>
           <p className="mt-1 text-xs text-slate-400">

@@ -180,7 +180,7 @@ export default function BodyDiagram({ findings, accent }: { findings: string; ac
           윤곽선을 채움보다 "먼저" 그린다 — 선의 안쪽 절반이 채움에 덮여
           어깨·목처럼 도형이 겹치는 이음매에 선이 남지 않는다 (바깥쪽 절반만 테두리로 보인다).
         */}
-        <g fill="none" stroke="#dcf8fd" strokeOpacity="0.5" strokeWidth="2.6" strokeLinejoin="round">
+        <g fill="none" stroke="#2f7f91" strokeOpacity="0.45" strokeWidth="2.6" strokeLinejoin="round">
           <ellipse cx="100" cy="40" rx="25" ry="29" />
           <path d={TORSO_HALF} />
           <path d={TORSO_HALF} transform={MIRROR} />
@@ -227,10 +227,10 @@ export default function BodyDiagram({ findings, accent }: { findings: string; ac
         return on ? (
           <g key={`dot-${p.key}`}>
             <circle cx={p.x} cy={p.y} r={12} fill={accent} opacity={0.26} />
-            <circle cx={p.x} cy={p.y} r={6} fill={accent} stroke="#0d3b47" strokeWidth={2} />
+            <circle cx={p.x} cy={p.y} r={6} fill={accent} stroke="#ffffff" strokeWidth={2} />
           </g>
         ) : (
-          <circle key={`dot-${p.key}`} cx={p.x} cy={p.y} r={2.8} fill="#2f7183" opacity={0.35} />
+          <circle key={`dot-${p.key}`} cx={p.x} cy={p.y} r={2.8} fill="#51688a" opacity={0.45} />
         );
       })}
 
@@ -247,8 +247,8 @@ export default function BodyDiagram({ findings, accent }: { findings: string; ac
               cx={BADGE_X}
               cy={y}
               r={BADGE_R}
-              fill={on ? '#f2f6fc' : '#141d31'}
-              stroke={on ? accent : '#2b3a5c'}
+              fill={on ? '#ffffff' : '#eef3f9'}
+              stroke={on ? accent : '#c3d0e0'}
               strokeWidth={on ? 2.4 : 1.2}
             />
             <g

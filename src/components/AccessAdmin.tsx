@@ -189,7 +189,7 @@ function Card({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span
           aria-hidden
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#22d3ee] to-[#4b7bff] text-xs font-bold text-white"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d6e8c] to-[#0b9488] text-xs font-bold text-white"
         >
           {(e.name || e.email || '?').slice(0, 1)}
         </span>
@@ -222,7 +222,7 @@ function Card({
                 type="checkbox"
                 checked={menus.includes(m.key)}
                 onChange={() => onToggle(m.key)}
-                className="h-3.5 w-3.5 accent-[#4b7bff]"
+                className="h-3.5 w-3.5 accent-[color:var(--primary)]"
               />
               <span className="truncate">{m.label}</span>
             </label>

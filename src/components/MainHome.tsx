@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SafetyData } from '@/lib/types';
+import LineIcon, { type IconName } from './LineIcon';
 import { useOps } from '@/lib/useOps';
 import { todayLocal } from '@/lib/workforce';
 import OpsCalendar from './OpsCalendar';
@@ -42,51 +43,54 @@ export default function MainHome({
   return (
     <div className="space-y-4">
       {/* ── KPI ─────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi
-          label={isToday ? '오늘 가동 현장' : '가동 현장'}
-          value={siteCount}
-          unit="곳"
-          sub={siteCount > 0 ? day.sites.join(' · ') : '등록된 현장 없음'}
-          tone="blue"
-          icon="🏗️"
-        />
-        <Kpi
-          label="투입 인원"
-          value={day.headcount}
-          unit="명"
-          sub={`직원 ${day.staff} · 인력 ${day.labor}`}
-          tone="cyan"
-          icon="👷"
-        />
-        <Kpi
-          label="TBM 실시"
-          value={siteCount === 0 ? '-' : `${tbmDone}/${siteCount}`}
-          unit=""
-          sub={siteCount === 0 ? '해당 없음' : tbmDone === siteCount ? '전 현장 실시 완료' : `미실시 ${siteCount - tbmDone}곳`}
-          tone={siteCount > 0 && tbmDone < siteCount ? 'red' : 'emerald'}
-          icon="📋"
-        />
-        <Kpi
-          label={isToday ? '금일 아차사고' : '아차사고 발생'}
-          value={nearMiss.length}
-          unit="건"
-          sub={
-            nearMiss.length > 0
-              ? nearMiss.map((n) => n.place || n.finder || '장소 미기재').join(' · ')
-              : '접수된 아차사고 없음'
-          }
-          tone={nearMiss.length > 0 ? 'red' : 'emerald'}
-          icon="⚡"
-          onClick={onOpenNearMiss}
-        />
+      {/* tilt-stage: 숫자 카드 줄만 아주 살짝 눕혀 유리판이 떠 있는 느낌을 준다 */}
+      <div className="tilt-stage">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi
+            label={isToday ? '오늘 가동 현장' : '가동 현장'}
+            value={siteCount}
+            unit="곳"
+            sub={siteCount > 0 ? day.sites.join(' · ') : '등록된 현장 없음'}
+            tone="blue"
+            icon="building"
+          />
+          <Kpi
+            label="투입 인원"
+            value={day.headcount}
+            unit="명"
+            sub={`직원 ${day.staff} · 인력 ${day.labor}`}
+            tone="cyan"
+            icon="users"
+          />
+          <Kpi
+            label="TBM 실시"
+            value={siteCount === 0 ? '-' : `${tbmDone}/${siteCount}`}
+            unit=""
+            sub={siteCount === 0 ? '해당 없음' : tbmDone === siteCount ? '전 현장 실시 완료' : `미실시 ${siteCount - tbmDone}곳`}
+            tone={siteCount > 0 && tbmDone < siteCount ? 'red' : 'emerald'}
+            icon="clipboard"
+          />
+          <Kpi
+            label={isToday ? '금일 아차사고' : '아차사고 발생'}
+            value={nearMiss.length}
+            unit="건"
+            sub={
+              nearMiss.length > 0
+                ? nearMiss.map((n) => n.place || n.finder || '장소 미기재').join(' · ')
+                : '접수된 아차사고 없음'
+            }
+            tone={nearMiss.length > 0 ? 'red' : 'emerald'}
+            icon="bolt"
+            onClick={onOpenNearMiss}
+          />
+        </div>
       </div>
 
       {/* ── 현장·인원 관리 ───────────────────────────────────── */}
       <div className="grid grid-cols-12 gap-4">
         <Panel
           title="현장·인원 캘린더"
-          icon="📅"
+          icon="calendar"
           hint="날짜 선택"
           className="col-span-12 xl:col-span-4 xl:h-[430px]"
         >
@@ -95,7 +99,7 @@ export default function MainHome({
 
         <Panel
           title="현장 운영 보드"
-          icon="🏗️"
+          icon="building"
           hint={isToday ? 'LIVE' : '조회'}
           live={isToday}
           className="col-span-12 h-[430px] xl:col-span-8"
@@ -109,18 +113,18 @@ export default function MainHome({
           />
         </Panel>
 
-        <Panel title="투입 인원 추세" icon="📈" className="col-span-12 h-[260px] xl:col-span-6">
+        <Panel title="투입 인원 추세" icon="chart" className="col-span-12 h-[260px] xl:col-span-6">
           <OpsTrend ops={ops} date={date} onSelect={setDate} />
         </Panel>
 
-        <Panel title="오늘의 날씨" icon="⛅" className="col-span-12 h-[260px] xl:col-span-6">
+        <Panel title="오늘의 날씨" icon="cloud" className="col-span-12 h-[260px] xl:col-span-6">
           <WeatherPanel />
         </Panel>
 
         {/* ── 교육·공무 ─────────────────────────────────────── */}
         <Panel
           title="안전교육 현황"
-          icon="🎓"
+          icon="cap"
           className="col-span-12 h-[320px] md:col-span-6"
           action={
             onOpenEducation && (
@@ -132,12 +136,12 @@ export default function MainHome({
         >
           <EducationStatusPanel />
         </Panel>
-        <Panel title="공무관리 현황" icon="🗂️" className="col-span-12 h-[320px] md:col-span-6">
+        <Panel title="공무관리 현황" icon="folder" className="col-span-12 h-[320px] md:col-span-6">
           <GeneralAffairsPanel />
         </Panel>
 
         {/* ── 참고 정보 (비중 축소) ─────────────────────────── */}
-        <Panel title="공지사항" icon="📢" muted className="col-span-12 h-[240px] md:col-span-6 xl:col-span-4">
+        <Panel title="공지사항" icon="megaphone" muted className="col-span-12 h-[240px] md:col-span-6 xl:col-span-4">
           <div className="flex h-full min-h-20 items-center justify-center rounded-lg border-2 border-dashed border-slate-200 px-3 py-4 text-center">
             <p className="text-xs text-slate-400">
               공지사항이 표시될 영역입니다
@@ -145,10 +149,10 @@ export default function MainHome({
             </p>
           </div>
         </Panel>
-        <Panel title="알림메세지" icon="🔔" muted className="col-span-12 h-[240px] md:col-span-6 xl:col-span-4">
+        <Panel title="알림메세지" icon="bell" muted className="col-span-12 h-[240px] md:col-span-6 xl:col-span-4">
           <NoticesPanel compact />
         </Panel>
-        <Panel title="중대재해 발생현황" icon="🚨" muted className="col-span-12 h-[240px] xl:col-span-4">
+        <Panel title="중대재해 발생현황" icon="alert" muted className="col-span-12 h-[240px] xl:col-span-4">
           <AccidentsPanel compact />
         </Panel>
       </div>
@@ -158,13 +162,18 @@ export default function MainHome({
 
 /* ---------------- KPI 타일 ---------------- */
 
-const TONE: Record<string, { text: string; glow: string; bar: string }> = {
-  blue: { text: '#82a6ff', glow: 'rgba(75,123,255,0.5)', bar: 'linear-gradient(90deg,#4b7bff,#7c5cff)' },
-  cyan: { text: '#67e8f9', glow: 'rgba(34,211,238,0.45)', bar: 'linear-gradient(90deg,#22d3ee,#4b7bff)' },
-  emerald: { text: '#6ee7b7', glow: 'rgba(52,211,153,0.4)', bar: 'linear-gradient(90deg,#34d399,#22d3ee)' },
-  red: { text: '#ffa8a8', glow: 'rgba(242,85,95,0.45)', bar: 'linear-gradient(90deg,#f2555f,#ff8f3c)' },
-  amber: { text: '#ffd97a', glow: 'rgba(251,191,36,0.4)', bar: 'linear-gradient(90deg,#fbbf24,#ff8f3c)' },
-  slate: { text: '#bcc6de', glow: 'rgba(150,178,255,0.25)', bar: 'linear-gradient(90deg,#55627f,#8b98b8)' },
+/*
+   숫자 카드의 색 묶음 — 유리 관제탑 테마.
+   흰 유리면 위에 올라가므로 숫자는 진한 먹색을 쓰고, 색은 위쪽 띠와 점으로만 낸다
+   (다크에서 쓰던 네온 글자색은 밝은 면에서 2:1 수준이라 읽히지 않는다).
+*/
+const TONE: Record<string, { text: string; dot: string; bar: string }> = {
+  blue: { text: '#0f2440', dot: '#0d6e8c', bar: 'linear-gradient(90deg,#0d6e8c,#0b9488)' },
+  cyan: { text: '#0f2440', dot: '#0b9488', bar: 'linear-gradient(90deg,#0b9488,#3ab7a6)' },
+  emerald: { text: '#0f2440', dot: '#0f7a52', bar: 'linear-gradient(90deg,#0f7a52,#34a06f)' },
+  red: { text: '#9c1f3e', dot: '#be3455', bar: 'linear-gradient(90deg,#be3455,#e0674a)' },
+  amber: { text: '#7a4a17', dot: '#b45309', bar: 'linear-gradient(90deg,#b45309,#d99a2b)' },
+  slate: { text: '#0f2440', dot: '#51688a', bar: 'linear-gradient(90deg,#51688a,#8fa3bf)' },
 };
 
 function Kpi({
@@ -181,7 +190,7 @@ function Kpi({
   unit?: string;
   sub?: string;
   tone?: keyof typeof TONE | string;
-  icon?: string;
+  icon?: IconName;
   onClick?: () => void;
 }) {
   const t = TONE[tone] ?? TONE.blue;
@@ -189,21 +198,32 @@ function Kpi({
     <>
       <span aria-hidden className="absolute inset-x-0 top-0 h-0.5" style={{ background: t.bar }} />
       <div className="flex items-center gap-1.5">
-        {icon && <span aria-hidden className="text-xs opacity-80">{icon}</span>}
-        <p className="truncate text-[11px] font-semibold text-slate-400">{label}</p>
-        {onClick && <span aria-hidden className="ml-auto text-[10px] text-slate-400">→</span>}
+        {icon ? (
+          <span aria-hidden style={{ color: t.dot }}>
+            <LineIcon name={icon} size={14} />
+          </span>
+        ) : (
+          <span
+            aria-hidden
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
+            style={{ background: t.dot, boxShadow: `0 0 0 3px ${t.dot}22` }}
+          />
+        )}
+        <p className="truncate text-[11px] font-semibold text-slate-500">{label}</p>
+        {onClick && (
+          <span aria-hidden className="ml-auto text-slate-400">
+            <LineIcon name="chevron" size={12} strokeWidth={2} />
+          </span>
+        )}
       </div>
-      <p
-        className="mt-1.5 font-mono text-[28px] font-bold leading-none"
-        style={{ color: t.text, textShadow: `0 0 24px ${t.glow}` }}
-      >
+      <p className="mt-1.5 font-mono text-[28px] font-bold leading-none" style={{ color: t.text }}>
         {value}
         {unit && <span className="ml-1 text-xs font-normal text-slate-400">{unit}</span>}
       </p>
       {sub && <p className="mt-1.5 truncate text-[11px] text-slate-400" title={sub}>{sub}</p>}
     </>
   );
-  const cls = 'panel-lit relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm';
+  const cls = 'panel-lit lift relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm';
   if (onClick) {
     return (
       <button onClick={onClick} className={`${cls} text-left`}>
@@ -227,7 +247,7 @@ function Panel({
   children,
 }: {
   title: string;
-  icon?: string;
+  icon?: IconName;
   hint?: string;
   live?: boolean;
   muted?: boolean;
@@ -241,8 +261,8 @@ function Panel({
     >
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
         {icon && (
-          <span aria-hidden className="text-sm opacity-90">
-            {icon}
+          <span aria-hidden className="text-[color:var(--primary)]">
+            <LineIcon name={icon} size={15} />
           </span>
         )}
         <h3 className={`shrink-0 text-[13px] font-bold tracking-tight ${muted ? 'text-slate-500' : 'text-slate-800'}`}>

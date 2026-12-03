@@ -34,7 +34,7 @@ export default function GoogleAuthBox({ session }: { session: Session }) {
         <div className="flex items-center gap-2">
           <span
             aria-hidden
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#22d3ee] to-[#4b7bff] text-[11px] font-bold text-white"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d6e8c] to-[#0b9488] text-[11px] font-bold text-white"
           >
             {(session.user.name || session.user.email || '?').slice(0, 1)}
           </span>

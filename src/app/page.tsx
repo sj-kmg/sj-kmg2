@@ -5,6 +5,7 @@ import type { SafetyData } from '@/lib/types';
 import { loadData, saveData, clearData } from '@/lib/store';
 import FileDrop from '@/components/FileDrop';
 import ScreenGuard from '@/components/ScreenGuard';
+import LineIcon, { type IconName } from '@/components/LineIcon';
 import MainHome from '@/components/MainHome';
 import Ledgers from '@/components/Ledgers';
 import TbmLog from '@/components/TbmLog';
@@ -63,7 +64,7 @@ type ViewKey =
 interface MenuNode {
   key?: ViewKey;
   label: string;
-  icon?: string;
+  icon?: IconName;
   wip?: boolean;
   /** 오른쪽에 표시할 알림 숫자 (권한허용의 대기 건수) */
   badge?: number;
@@ -71,10 +72,10 @@ interface MenuNode {
 }
 
 const MENU: MenuNode[] = [
-  { key: 'main', label: '메인', icon: '🏠' },
+  { key: 'main', label: '메인', icon: 'home' },
   {
     label: '안전관리',
-    icon: '🛡️',
+    icon: 'shield',
     children: [
       { key: 'tbm', label: 'TBM일지' },
       { key: 'nearmiss', label: '아차사고' },
@@ -82,7 +83,7 @@ const MENU: MenuNode[] = [
   },
   {
     label: '공무관리',
-    icon: '🗂️',
+    icon: 'folder',
     children: [
       { key: 'annual-plan', label: '공무연간계획' },
       {
@@ -122,9 +123,9 @@ const MENU: MenuNode[] = [
       { key: 'labor-roster', label: '인력관리' },
     ],
   },
-  { key: 'people', label: '작업인원관리', icon: '👷' },
-  { key: 'risk-assess', label: '위험성평가', icon: '📝' },
-  { key: 'notice', label: '공지사항', icon: '📢', wip: true },
+  { key: 'people', label: '작업인원관리', icon: 'users' },
+  { key: 'risk-assess', label: '위험성평가', icon: 'clipboard' },
+  { key: 'notice', label: '공지사항', icon: 'megaphone', wip: true },
 ];
 
 /** 허용된 화면만 남긴다 — 현장 계정·열람 전용 계정 공용 */
@@ -189,16 +190,12 @@ function SideNode({
         className={`side-link ${active ? 'side-link--on' : ''}`}
         style={{ paddingLeft: `${0.7 + depth * 0.75}rem` }}
       >
-        {node.icon && (
-          <span aria-hidden className="text-[13px]">
-            {node.icon}
-          </span>
-        )}
+        {node.icon && <LineIcon name={node.icon} size={15} />}
         <span className="truncate">{node.label}</span>
         {node.badge != null && node.badge > 0 && (
           <span
             aria-label={`처리할 신청 ${node.badge}건`}
-            className="ml-auto shrink-0 rounded-full bg-red-500 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white shadow-[0_0_10px_rgba(242,85,95,0.8)]"
+            className="ml-auto shrink-0 rounded-full bg-red-500 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(190,52,85,0.9)]"
           >
             {node.badge}
           </span>
@@ -216,14 +213,13 @@ function SideNode({
         style={{ paddingLeft: `${0.7 + depth * 0.75}rem` }}
         aria-expanded={open}
       >
-        {node.icon && (
-          <span aria-hidden className="text-[13px]">
-            {node.icon}
-          </span>
-        )}
+        {node.icon && <LineIcon name={node.icon} size={15} />}
         <span className="truncate">{node.label}</span>
-        <span aria-hidden className={`ml-auto shrink-0 text-[8px] transition-transform ${open ? 'rotate-90' : ''}`}>
-          ▶
+        <span
+          aria-hidden
+          className={`ml-auto shrink-0 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`}
+        >
+          <LineIcon name="chevron" size={13} strokeWidth={2} />
         </span>
       </button>
       {open && (
@@ -304,7 +300,7 @@ export default function Page() {
   );
   // 권한허용은 관리자에게만 — 대기 건수를 배지로 알린다
   if (role === 'admin') {
-    fullMenu.push({ key: 'access', label: '권한허용', icon: '🔑', badge: session.pendingCount });
+    fullMenu.push({ key: 'access', label: '권한허용', icon: 'key', badge: session.pendingCount });
   }
   // 현장 계정은 TBM일지·아차사고만, 열람 계정은 승인된 메뉴만
   const menu: MenuNode[] = isField
@@ -343,7 +339,7 @@ export default function Page() {
       <button onClick={() => go('main')} className="flex shrink-0 items-center gap-2.5 px-4 pb-4 pt-5 text-left">
         <span
           aria-hidden
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_6px_20px_-6px_rgba(75,123,255,0.6)]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_8px_20px_-8px_rgba(13,110,140,0.55)] ring-1 ring-white"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-symbol.png" alt="" className="h-full w-full object-contain" />
@@ -352,7 +348,7 @@ export default function Page() {
           <span className="block truncate text-[15px] font-black leading-tight tracking-tight text-slate-900">
             ㈜신정개발
           </span>
-          <span className="block truncate text-[8.5px] font-bold tracking-[0.22em] text-blue-700">
+          <span className="block truncate text-[8.5px] font-bold tracking-[0.22em] text-[color:var(--primary-ink)]">
             SMART SAFETY PLATFORM
           </span>
         </span>
@@ -367,8 +363,14 @@ export default function Page() {
           aria-label="전체 검색"
           className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-2.5 text-xs text-slate-700 placeholder:text-slate-300"
         />
-        <span aria-hidden className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-[11px] opacity-60">
-          🔍
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-[1.45rem] top-1/2 -translate-y-1/2 text-slate-400"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4.3-4.3" />
+          </svg>
         </span>
       </form>
 
@@ -389,7 +391,7 @@ export default function Page() {
             <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2">
               <span
                 aria-hidden
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#22d3ee] to-[#4b7bff] text-[11px] font-bold text-white"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d6e8c] to-[#0b9488] text-[11px] font-bold text-white"
               >
                 {isField ? '현' : '관'}
               </span>
@@ -451,7 +453,9 @@ export default function Page() {
               aria-label="메뉴 열기"
               className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-500 lg:hidden"
             >
-              ☰
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
             </button>
 
             {/* 경로 + 제목 */}
@@ -462,7 +466,7 @@ export default function Page() {
               <h1 className="flex items-center gap-2 truncate text-base font-bold tracking-tight text-slate-900 md:text-lg">
                 {view === 'search' ? (
                   <>
-                    검색 <span className="truncate text-sm font-medium text-blue-700">&ldquo;{query}&rdquo;</span>
+                    검색 <span className="truncate text-sm font-medium text-[color:var(--primary-ink)]">&ldquo;{query}&rdquo;</span>
                   </>
                 ) : (
                   path[path.length - 1]
@@ -498,7 +502,10 @@ export default function Page() {
               className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-sm text-slate-700 placeholder:text-slate-300"
             />
             <button type="submit" aria-label="검색" className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400">
-              🔍
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-4.3-4.3" />
+              </svg>
             </button>
           </form>
         </header>

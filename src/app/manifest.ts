@@ -14,8 +14,9 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     orientation: 'portrait',
     lang: 'ko',
-    background_color: '#d9e3f4',
-    theme_color: '#0891b2',
+    // 유리 관제탑 테마 — 실행 화면과 상단 바를 같은 밝은 하늘빛으로
+    background_color: '#f3f7fc',
+    theme_color: '#f3f7fc',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
