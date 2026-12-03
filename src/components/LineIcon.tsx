@@ -22,7 +22,8 @@ export type IconName =
   | 'cap'
   | 'bell'
   | 'alert'
-  | 'chevron';
+  | 'chevron'
+  | 'external';
 
 /** 각 아이콘의 선 그림 — viewBox 24×24, 선 굵기는 공통 */
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -119,6 +120,14 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   chevron: <path d="M9.5 6l6 6-6 6" />,
+  /* 바깥 사이트로 나가는 링크 — 상자 밖으로 나가는 화살표 */
+  external: (
+    <>
+      <path d="M13.5 5H19v5.5" />
+      <path d="M19 5l-7.4 7.4" />
+      <path d="M17.6 14.2v4.3H5.5V6.4h4.3" />
+    </>
+  ),
 };
 
 /** 아이콘 하나. 글자색을 따라가므로 부모의 text-* 만 정하면 된다. */

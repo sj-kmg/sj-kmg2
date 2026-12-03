@@ -7,9 +7,7 @@ import { useOps } from '@/lib/useOps';
 import { todayLocal } from '@/lib/workforce';
 import OpsCalendar from './OpsCalendar';
 import SiteBoard from './SiteBoard';
-import OpsTrend from './OpsTrend';
 import WeatherPanel from './WeatherPanel';
-import NoticesPanel from './NoticesPanel';
 import AccidentsPanel from './AccidentsPanel';
 import EducationStatusPanel from './EducationStatusPanel';
 import ManageLayers from './ManageLayers';
@@ -17,7 +15,9 @@ import GeneralAffairsPanel from './GeneralAffairsPanel';
 
 /**
  * 메인 화면 — "오늘 어느 현장에서 · 누가 지휘하고 · 누가 몇 명 일하는가"를 축으로 구성한다.
- * 상단 KPI → 캘린더/현장 보드 → 인원 배치·추세 → 교육·공무 → (작게) 공지·알림·중대재해.
+ *
+ * 숫자 카드 → 현장 보드·캘린더 → 교육 → 공무·날씨 → (작게) 중대재해·공지.
+ * 큰 판을 왼쪽(7), 좁은 판을 오른쪽(5)에 두는 리듬을 끝까지 지킨다.
  */
 export default function MainHome({
   onOpenEducation,
@@ -111,14 +111,6 @@ export default function MainHome({
           <OpsCalendar selected={date} onSelect={setDate} />
         </Panel>
 
-        <Panel title="투입 인원 추세" icon="chart" caption="최근 추이" className="col-span-12 h-[260px] xl:col-span-7">
-          <OpsTrend ops={ops} date={date} onSelect={setDate} />
-        </Panel>
-
-        <Panel title="오늘의 날씨" icon="cloud" className="col-span-12 h-[260px] xl:col-span-5">
-          <WeatherPanel />
-        </Panel>
-
         {/* ── 교육·자격 ─────────────────────────────────────
            왼쪽은 '전체가 얼마나 차 있나'(유리판), 오른쪽은 '지금 누구를 챙겨야 하나'(명단).
            둘 다 collectEducationStatus 한 곳에서 나오므로 기준이 어긋나지 않는다. */}
@@ -148,12 +140,12 @@ export default function MainHome({
           <EducationStatusPanel />
         </Panel>
 
-        {/* ── 공무·알림 ─────────────────────────────────────── */}
+        {/* ── 공무·날씨 ─────────────────────────────────────── */}
         <Panel title="공무관리 현황" icon="folder" className="col-span-12 h-[320px] xl:col-span-7">
           <GeneralAffairsPanel />
         </Panel>
-        <Panel title="알림메세지" icon="megaphone" muted className="col-span-12 h-[320px] xl:col-span-5">
-          <NoticesPanel compact />
+        <Panel title="오늘의 날씨" icon="cloud" className="col-span-12 h-[320px] xl:col-span-5">
+          <WeatherPanel />
         </Panel>
 
         {/* ── 참고 정보 (비중 축소) ─────────────────────────── */}

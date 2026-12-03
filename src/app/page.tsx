@@ -61,6 +61,15 @@ type ViewKey =
   | 'search';
 
 /**
+ * 위험성평가 — 따로 만든 웹앱으로 연결한다.
+ *
+ * 이 주소는 그 앱이 도는 PC에서만 열린다. 나중에 서버에 올리면 여기 한 줄만 바꾸면 된다.
+ * (https 로 열린 대시보드에서 http://localhost 로 '새 탭 이동'하는 것은 브라우저가 막지 않는다
+ *  — localhost 는 안전한 출처로 치기 때문이다.)
+ */
+const RISK_APP_URL = 'http://localhost:3300/';
+
+/**
  * 다단계 메뉴 노드 — 대분류(중분류(소분류…))
  *
  * 시안 C 구성에서 1단(대분류)은 누르는 버튼이 아니라 구획 제목이 된다.
@@ -72,6 +81,8 @@ interface MenuNode {
   key?: ViewKey;
   label: string;
   icon?: IconName;
+  /** 바깥 사이트로 나가는 항목 — key 대신 이걸 쓰면 새 탭으로 연다 */
+  href?: string;
   wip?: boolean;
   /** 오른쪽에 표시할 알림 숫자 (권한허용의 대기 건수) */
   badge?: number;
@@ -129,7 +140,7 @@ const MENU: MenuNode[] = [
     ],
   },
   { key: 'people', label: '작업인원관리' },
-  { key: 'risk-assess', label: '위험성평가' },
+  { label: '위험성평가', href: RISK_APP_URL },
   { key: 'notice', label: '공지사항', wip: true },
 ];
 
@@ -186,6 +197,25 @@ function SideNode({
 }) {
   const containsActive = hasView(node, view);
   const [open, setOpen] = useState(containsActive);
+
+  // 바깥 사이트로 나가는 항목 — 새 탭으로 열어 대시보드는 그대로 둔다
+  if (node.href) {
+    return (
+      <a
+        href={node.href}
+        target="_blank"
+        rel="noreferrer"
+        className="side-link"
+        style={{ paddingLeft: `${0.7 + depth * 0.75}rem` }}
+      >
+        <span className="truncate">{node.label}</span>
+        <span aria-hidden className="ml-auto shrink-0 text-slate-400">
+          <LineIcon name="external" size={13} />
+        </span>
+        <span className="sr-only">(새 탭에서 열림)</span>
+      </a>
+    );
+  }
 
   if (!node.children) {
     const active = node.key ? view === node.key : false;
