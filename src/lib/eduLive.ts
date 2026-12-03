@@ -118,3 +118,53 @@ export async function collectEducationStatus(now: Date): Promise<EducationStatus
 /** 과정 수(참고용) */
 export const EDU_COURSE_COUNT = EDU_COURSES.length;
 export { upcomingRenewals };
+
+/* ------------------------------------------------------------------
+   과정별 집계 — 메인 [교육·자격 레이어] 패널용
+   ------------------------------------------------------------------ */
+
+export interface CourseLayer {
+  course: string;
+  /** 갱신일이 산출되는 전체 인원 */
+  total: number;
+  /** 아직 갱신기간이 오지 않은 인원 */
+  ok: number;
+  /** 갱신기간 도래 + 기한 초과 인원 */
+  due: number;
+  /** ok / total (0~100, 반올림) */
+  pct: number;
+}
+
+/** 과정 표시 순서 — 명부가 큰 것부터 */
+const LAYER_ORDER = ['관리감독자', '유해화학물질', 'YNCC출입'];
+
+/**
+ * collectEducationStatus 의 결과만으로 과정별 이수 현황을 센다.
+ *
+ * 갱신일이 산출되는 사람은 noticeLevel 이 null 을 돌려주지 않는 한 반드시
+ * due 아니면 upcoming 한쪽에만 들어간다(노출 기준일을 넘겼으면 null, 넘지 않았으면 등급).
+ * 그래서 두 묶음을 과정별로 세면 그게 곧 전체 인원이고, 패널과 완전히 같은 기준이 된다
+ * — 여기서 따로 날짜를 다시 계산하지 않는 이유다.
+ */
+export function courseLayers(s: EducationStatus): CourseLayer[] {
+  const tally = new Map<string, { ok: number; due: number }>();
+  const touch = (course: string) => {
+    let t = tally.get(course);
+    if (!t) tally.set(course, (t = { ok: 0, due: 0 }));
+    return t;
+  };
+  for (const d of s.due) touch(d.course).due += 1;
+  for (const u of s.upcoming) touch(u.course).ok += 1;
+
+  return [...tally.entries()]
+    .map(([course, t]) => {
+      const total = t.ok + t.due;
+      return { course, total, ok: t.ok, due: t.due, pct: total ? Math.round((t.ok / total) * 100) : 0 };
+    })
+    .sort((a, b) => {
+      const ia = LAYER_ORDER.indexOf(a.course);
+      const ib = LAYER_ORDER.indexOf(b.course);
+      if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return b.total - a.total;
+    });
+}

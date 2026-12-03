@@ -23,8 +23,9 @@
  * 저장해 둔 옛 화면(/)을 먼저 띄우는데, 그 안에 적힌 옛 CSS 주소는 새로 배포하면
  * 서버에서 사라져 있어 글자만 덩그러니 나오는 화면을 보게 된다.
  *   sj-v3 — 유리 관제탑 테마 (2026-12-03)
+ *   sj-v4 — 유리 관제탑 배치 (전체폭 상단바·투명 사이드바·7/5 격자, 2026-12-04)
  */
-const VERSION = 'sj-v3';
+const VERSION = 'sj-v4';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 

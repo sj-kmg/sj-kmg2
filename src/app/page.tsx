@@ -60,7 +60,14 @@ type ViewKey =
   | 'data'
   | 'search';
 
-/** 다단계 메뉴 노드 — 대분류(중분류(소분류…)) */
+/**
+ * 다단계 메뉴 노드 — 대분류(중분류(소분류…))
+ *
+ * 시안 C 구성에서 1단(대분류)은 누르는 버튼이 아니라 구획 제목이 된다.
+ * 그래서 아이콘은 '메인'에만 남는다 — 나머지 항목은 글자만 쓴다
+ * (구획 제목에는 아이콘을 넣을 자리가 없고, 2단 항목들은 원래부터 글자뿐이라
+ *  일부에만 아이콘이 붙으면 줄이 들쭉날쭉해진다).
+ */
 interface MenuNode {
   key?: ViewKey;
   label: string;
@@ -75,7 +82,6 @@ const MENU: MenuNode[] = [
   { key: 'main', label: '메인', icon: 'home' },
   {
     label: '안전관리',
-    icon: 'shield',
     children: [
       { key: 'tbm', label: 'TBM일지' },
       { key: 'nearmiss', label: '아차사고' },
@@ -83,7 +89,6 @@ const MENU: MenuNode[] = [
   },
   {
     label: '공무관리',
-    icon: 'folder',
     children: [
       { key: 'annual-plan', label: '공무연간계획' },
       {
@@ -123,9 +128,9 @@ const MENU: MenuNode[] = [
       { key: 'labor-roster', label: '인력관리' },
     ],
   },
-  { key: 'people', label: '작업인원관리', icon: 'users' },
-  { key: 'risk-assess', label: '위험성평가', icon: 'clipboard' },
-  { key: 'notice', label: '공지사항', icon: 'megaphone', wip: true },
+  { key: 'people', label: '작업인원관리' },
+  { key: 'risk-assess', label: '위험성평가' },
+  { key: 'notice', label: '공지사항', wip: true },
 ];
 
 /** 허용된 화면만 남긴다 — 현장 계정·열람 전용 계정 공용 */
@@ -190,7 +195,6 @@ function SideNode({
         className={`side-link ${active ? 'side-link--on' : ''}`}
         style={{ paddingLeft: `${0.7 + depth * 0.75}rem` }}
       >
-        {node.icon && <LineIcon name={node.icon} size={15} />}
         <span className="truncate">{node.label}</span>
         {node.badge != null && node.badge > 0 && (
           <span
@@ -213,7 +217,6 @@ function SideNode({
         style={{ paddingLeft: `${0.7 + depth * 0.75}rem` }}
         aria-expanded={open}
       >
-        {node.icon && <LineIcon name={node.icon} size={15} />}
         <span className="truncate">{node.label}</span>
         <span
           aria-hidden
@@ -230,6 +233,65 @@ function SideNode({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * 사이드바 전체 — 시안 C 구성.
+ *
+ * 1단(대분류)을 아코디언 버튼이 아니라 구획 제목으로 눕히고, 그 아래에 2단 항목을
+ * 바로 펼쳐 놓는다. 자주 쓰는 화면까지 두 번 누르지 않고 한 번에 닿는다.
+ * 3단(건강검진 > 일반검진)은 실제로 세 단계이므로 그 자리만 아코디언으로 남긴다.
+ * 대분류가 없는 1단 항목(작업인원관리·위험성평가·공지사항·권한허용)은 '그 외'로 모은다.
+ */
+function NavSections({
+  menu,
+  view,
+  go,
+}: {
+  menu: MenuNode[];
+  view: ViewKey;
+  go: (k: ViewKey) => void;
+}) {
+  const home = menu.find((m) => m.key === 'main');
+  const groups = menu.filter((m) => (m.children?.length ?? 0) > 0);
+  const loose = menu.filter((m) => !m.children && m.key !== 'main');
+
+  return (
+    <>
+      {home && (
+        <button
+          onClick={() => go('main')}
+          className={`side-link ${view === 'main' ? 'side-link--on' : ''}`}
+          aria-current={view === 'main' ? 'page' : undefined}
+        >
+          <LineIcon name="home" size={15} />
+          <span className="truncate">{home.label}</span>
+        </button>
+      )}
+
+      {groups.map((g) => (
+        <section key={g.label} className="mt-5">
+          <p className="side-cap">{g.label}</p>
+          <div className="space-y-0.5">
+            {g.children!.map((c) => (
+              <SideNode key={c.key ?? c.label} node={c} depth={0} view={view} go={go} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      {loose.length > 0 && (
+        <section className="mt-5">
+          <p className="side-cap">그 외</p>
+          <div className="space-y-0.5">
+            {loose.map((c) => (
+              <SideNode key={c.key ?? c.label} node={c} depth={0} view={view} go={go} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -300,7 +362,7 @@ export default function Page() {
   );
   // 권한허용은 관리자에게만 — 대기 건수를 배지로 알린다
   if (role === 'admin') {
-    fullMenu.push({ key: 'access', label: '권한허용', icon: 'key', badge: session.pendingCount });
+    fullMenu.push({ key: 'access', label: '권한허용', badge: session.pendingCount });
   }
   // 현장 계정은 TBM일지·아차사고만, 열람 계정은 승인된 메뉴만
   const menu: MenuNode[] = isField
@@ -332,81 +394,33 @@ export default function Page() {
   };
   const path = viewPath(view);
 
-  /* ── 사이드바 본문 (데스크톱·모바일 공용) ─────────────────── */
+  /* ── 사이드바 본문 (데스크톱·모바일 공용) ─────────────────────
+     로고·검색·계정은 전체폭 상단바로 올라갔으므로 여기엔 메뉴만 남는다.
+     (모바일 드로어에서는 상단바가 가려지니 상호만 다시 얹는다)            */
   const sidebar = (
     <div className="flex h-full flex-col">
-      {/* 로고 */}
-      <button onClick={() => go('main')} className="flex shrink-0 items-center gap-2.5 px-4 pb-4 pt-5 text-left">
+      <button
+        onClick={() => go('main')}
+        className="flex shrink-0 items-center gap-2.5 px-4 pb-3 pt-4 text-left lg:hidden"
+      >
         <span
           aria-hidden
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_8px_20px_-8px_rgba(13,110,140,0.55)] ring-1 ring-white"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 ring-1 ring-white"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-symbol.png" alt="" className="h-full w-full object-contain" />
         </span>
-        <span className="min-w-0">
-          <span className="block truncate text-[15px] font-black leading-tight tracking-tight text-slate-900">
-            ㈜신정개발
-          </span>
-          <span className="block truncate text-[8.5px] font-bold tracking-[0.22em] text-[color:var(--primary-ink)]">
-            SMART SAFETY PLATFORM
-          </span>
-        </span>
+        <span className="truncate text-[14px] font-black tracking-tight text-slate-900">㈜신정개발</span>
       </button>
 
-      {/* 검색 */}
-      <form onSubmit={submitSearch} className="relative shrink-0 px-3 pb-3">
-        <input
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="이름·차량번호·키워드 검색"
-          aria-label="전체 검색"
-          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-2.5 text-xs text-slate-700 placeholder:text-slate-300"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-[1.45rem] top-1/2 -translate-y-1/2 text-slate-400"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4.3-4.3" />
-          </svg>
-        </span>
-      </form>
-
       {/* 메뉴 */}
-      <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
-        <p className="px-2 pb-1 pt-1.5 text-[9px] font-bold tracking-[0.18em] text-slate-400">MENU</p>
-        {menu.map((m) => (
-          <SideNode key={m.key ?? m.label} node={m} depth={0} view={view} go={go} />
-        ))}
+      <nav aria-label="주요 메뉴" className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1">
+        <NavSections menu={menu} view={view} go={go} />
       </nav>
 
       {/* 계정 · 데이터 */}
-      <div className="shrink-0 space-y-2 border-t border-slate-200 p-3">
-        {session.user ? (
-          <GoogleAuthBox session={session} />
-        ) : (
-          <>
-            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2">
-              <span
-                aria-hidden
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0d6e8c] to-[#0b9488] text-[11px] font-bold text-white"
-              >
-                {isField ? '현' : '관'}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-[11px] font-bold text-slate-700">
-                  {isField ? '현장 계정' : '관리자'}
-                </span>
-                <span className="block truncate text-[9px] text-slate-400">
-                  {isField ? 'TBM·아차사고 작성' : '전체 메뉴 사용'}
-                </span>
-              </span>
-            </div>
-            <GoogleAuthBox session={session} />
-          </>
-        )}
+      <div className="shrink-0 space-y-2 border-t border-[color:var(--line)] p-3">
+        <GoogleAuthBox session={session} />
         {!isField && !isViewer && (
           <button
             onClick={() => go('data')}
@@ -416,101 +430,177 @@ export default function Page() {
                 : 'border border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-800'
             }`}
           >
-            💾 데이터 관리
+            데이터 관리
           </button>
         )}
       </div>
     </div>
   );
 
+  const roleLabel = isField ? '현장 계정' : isViewer ? '열람 계정' : '관리자';
+  const pending = session.pendingCount ?? 0;
+
   return (
-    <div className="flex min-h-screen">
-      {/* ── 사이드바 (데스크톱 고정) ───────────────────────── */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-slate-200 bg-[color:var(--bg-soft)]/80 backdrop-blur-xl lg:block xl:w-64">
-        {sidebar}
-      </aside>
-
-      {/* ── 사이드바 (모바일 드로어) ───────────────────────── */}
-      {navOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+    <div className="flex min-h-screen flex-col">
+      {/* ── 전체폭 상단바 ─────────────────────────────────────
+         시안 C의 뼈대: 상단바가 화면 전체를 가로지르고, 사이드바는 그 아래에 달린다. */}
+      <header className="topbar sticky top-0 z-40 border-b border-[color:var(--line)] bg-[color:var(--bg)]/75 backdrop-blur-xl">
+        <div className="flex items-center gap-3 px-4 py-2.5 lg:px-6">
           <button
-            aria-label="메뉴 닫기"
-            onClick={() => setNavOpen(false)}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          />
-          <div className="absolute left-0 top-0 h-full w-64 border-r border-slate-200 bg-[color:var(--bg-soft)] shadow-2xl">
-            {sidebar}
-          </div>
-        </div>
-      )}
+            onClick={() => setNavOpen(true)}
+            aria-label="메뉴 열기"
+            className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-500 lg:hidden"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
 
-      {/* ── 본문 ──────────────────────────────────────────── */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="topbar sticky top-0 z-40 border-b border-slate-200 bg-[color:var(--bg)]/75 backdrop-blur-xl">
-          <div className="flex items-center gap-3 px-4 py-2.5 lg:px-6">
-            <button
-              onClick={() => setNavOpen(true)}
-              aria-label="메뉴 열기"
-              className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-500 lg:hidden"
+          {/* 상호 */}
+          <button onClick={() => go('main')} className="flex min-w-0 shrink-0 items-center gap-2.5 text-left">
+            <span
+              aria-hidden
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-[0_8px_20px_-8px_rgba(13,110,140,0.55)] ring-1 ring-white"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-
-            {/* 경로 + 제목 */}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[10px] font-semibold tracking-wider text-slate-400">
-                {path.slice(0, -1).length > 0 ? path.slice(0, -1).join(' / ') : '대시보드'}
-              </p>
-              <h1 className="flex items-center gap-2 truncate text-base font-bold tracking-tight text-slate-900 md:text-lg">
-                {view === 'search' ? (
-                  <>
-                    검색 <span className="truncate text-sm font-medium text-[color:var(--primary-ink)]">&ldquo;{query}&rdquo;</span>
-                  </>
-                ) : (
-                  path[path.length - 1]
-                )}
-              </h1>
-            </div>
-
-            {/* 데이터 연결 상태 — 파일이 연결돼 있을 때만 조용히 표시, 미연결 경고는 띄우지 않는다 */}
-            {ready && data && (
-              <span
-                className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] text-slate-400 xl:flex"
-                title={`${data.fileName} · ${new Date(data.loadedAt).toLocaleString('ko-KR')} 불러옴`}
-              >
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span className="max-w-40 truncate font-semibold text-slate-500">{data.fileName}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-symbol.png" alt="" className="h-full w-full object-contain" />
+            </span>
+            <span className="hidden min-w-0 sm:block">
+              <span className="block truncate text-[15px] font-black leading-tight tracking-tight text-slate-900">
+                ㈜신정개발
               </span>
-            )}
+              <span className="block truncate text-[8.5px] font-bold tracking-[0.22em] text-[color:var(--primary-ink)]">
+                SMART SAFETY PLATFORM
+              </span>
+            </span>
+          </button>
 
-            {/* 날짜·시계 */}
-            <div className="hidden shrink-0 text-right md:block">
-              <p className="font-mono text-[10px] leading-tight text-slate-400">{today}</p>
-              <p className="font-mono text-sm font-bold leading-tight text-slate-800">{clock}</p>
-            </div>
+          <span aria-hidden className="flex-1" />
+
+          {/* 데이터 연결 상태 — 파일이 연결돼 있을 때만 조용히 표시 */}
+          {ready && data && (
+            <span
+              className="hidden shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[10px] text-slate-400 2xl:flex"
+              title={`${data.fileName} · ${new Date(data.loadedAt).toLocaleString('ko-KR')} 불러옴`}
+            >
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="max-w-40 truncate font-semibold text-slate-500">{data.fileName}</span>
+            </span>
+          )}
+
+          {/* 날짜·시계 */}
+          <div className="hidden shrink-0 text-right md:block">
+            <p className="font-mono text-[10px] leading-tight text-slate-400">{today}</p>
+            <p className="font-mono text-sm font-bold leading-tight text-slate-800">{clock}</p>
           </div>
 
-          {/* 모바일 검색 */}
-          <form onSubmit={submitSearch} className="relative px-4 pb-2.5 lg:hidden">
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="이름·차량번호·키워드 전체 검색"
-              aria-label="전체 검색"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-sm text-slate-700 placeholder:text-slate-300"
-            />
-            <button type="submit" aria-label="검색" className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+          {/* 검색 — 유리 알약 */}
+          <form onSubmit={submitSearch} className="glass-pill hidden items-center gap-2 lg:flex">
+            <span aria-hidden className="text-slate-400">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                 <circle cx="11" cy="11" r="7" />
                 <path d="M20 20l-4.3-4.3" />
               </svg>
-            </button>
+            </span>
+            <input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="이름 · 차량번호 · 키워드"
+              aria-label="전체 검색"
+              className="w-40 border-0 bg-transparent p-0 text-[13px] text-slate-700 outline-none placeholder:text-slate-400 xl:w-48"
+            />
           </form>
-        </header>
 
-        <main key={view === 'search' ? `search-${query}` : view} className="view-enter flex-1 p-4 lg:p-6">
+          {/* 계정 */}
+          {role === 'admin' ? (
+            <button
+              onClick={() => go('access')}
+              title="권한허용"
+              className="relative shrink-0 rounded-full bg-[#0f2440] px-4 py-2 text-[12.5px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(15,36,64,0.8)]"
+            >
+              관리자
+              {pending > 0 && (
+                <span
+                  aria-label={`처리할 신청 ${pending}건`}
+                  className="absolute -right-1.5 -top-1.5 rounded-full bg-[#be3455] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white shadow-[0_4px_10px_-4px_rgba(190,52,85,0.9)]"
+                >
+                  {pending}
+                </span>
+              )}
+            </button>
+          ) : (
+            <span className="shrink-0 rounded-full bg-[#0f2440] px-4 py-2 text-[12.5px] font-semibold text-white">
+              {roleLabel}
+            </span>
+          )}
+        </div>
+
+        {/* 모바일 검색 */}
+        <form onSubmit={submitSearch} className="relative px-4 pb-2.5 lg:hidden">
+          <input
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="이름·차량번호·키워드 전체 검색"
+            aria-label="전체 검색"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-sm text-slate-700 placeholder:text-slate-300"
+          />
+          <button type="submit" aria-label="검색" className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4.3-4.3" />
+            </svg>
+          </button>
+        </form>
+      </header>
+
+      <div className="flex min-w-0 flex-1">
+        {/* ── 사이드바 (데스크톱) ─────────────────────────────
+           테두리도 면도 없는 '투명' 기둥 — 바탕의 낮빛이 그대로 비친다. */}
+        <aside
+          className="sticky hidden w-[248px] shrink-0 overflow-hidden lg:block xl:w-[262px]"
+          style={{ top: 'var(--hdr)', height: 'calc(100vh - var(--hdr))' }}
+        >
+          {sidebar}
+        </aside>
+
+        {/* ── 사이드바 (모바일 드로어) ───────────────────────── */}
+        {navOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <button
+              aria-label="메뉴 닫기"
+              onClick={() => setNavOpen(false)}
+              className="absolute inset-0 bg-[#0f2440]/45 backdrop-blur-sm"
+            />
+            <div className="absolute left-0 top-0 h-full w-64 border-r border-[color:var(--line)] bg-[color:var(--bg-soft)] shadow-2xl">
+              {sidebar}
+            </div>
+          </div>
+        )}
+
+        {/* ── 본문 ──────────────────────────────────────────── */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main key={view === 'search' ? `search-${query}` : view} className="view-enter flex-1 p-4 lg:px-7 lg:py-6">
+            {/* 화면 제목 — 시안 C처럼 제목은 상단바가 아니라 본문 머리에 둔다.
+               메인은 숫자 카드가 바로 제목 노릇을 하므로 띄우지 않는다. */}
+            {view !== 'main' && (
+              <div className="mb-4 min-w-0">
+                <p className="truncate text-[10.5px] font-bold tracking-[0.14em] text-[#6c83a3]">
+                  {path.slice(0, -1).length > 0 ? path.slice(0, -1).join(' / ') : '대시보드'}
+                </p>
+                <h1 className="mt-0.5 flex items-center gap-2 truncate text-lg font-bold tracking-tight text-slate-900 md:text-xl">
+                  {view === 'search' ? (
+                    <>
+                      검색{' '}
+                      <span className="truncate text-base font-medium text-[color:var(--primary-ink)]">
+                        &ldquo;{query}&rdquo;
+                      </span>
+                    </>
+                  ) : (
+                    path[path.length - 1]
+                  )}
+                </h1>
+              </div>
+            )}
           {!ready ? null : (
             <ScreenGuard view={view}>
               {view === 'main' && (
@@ -583,11 +673,12 @@ export default function Page() {
               )}
             </ScreenGuard>
           )}
-        </main>
+          </main>
 
-        <footer className="border-t border-slate-200 px-6 py-3 text-center text-[11px] text-slate-400">
-          데이터는 이 브라우저에서만 처리·보관되며 서버로 전송되지 않습니다.
-        </footer>
+          <footer className="px-6 py-4 text-center text-[11px] text-slate-400">
+            데이터는 이 브라우저에서만 처리·보관되며 서버로 전송되지 않습니다.
+          </footer>
+        </div>
       </div>
     </div>
   );
