@@ -55,7 +55,6 @@ type ViewKey =
   | 'extinguisher'
   | 'risk-assess'
   | 'people'
-  | 'notice'
   | 'access'
   | 'data'
   | 'search';
@@ -141,7 +140,6 @@ const MENU: MenuNode[] = [
   },
   { key: 'people', label: '작업인원관리' },
   { label: '위험성평가', href: RISK_APP_URL },
-  { key: 'notice', label: '공지사항', wip: true },
 ];
 
 /** 허용된 화면만 남긴다 — 현장 계정·열람 전용 계정 공용 */
@@ -267,12 +265,58 @@ function SideNode({
 }
 
 /**
+ * 사이드바 구획 — 제목을 누르면 접힌다.
+ *
+ * 처음에는 펼쳐 두고, 접은 상태는 그대로 유지한다(화면을 옮겨도 멋대로 펴지 않는다).
+ * 대신 접힌 구획 안에 지금 보고 있는 화면이 들어 있으면 제목 옆에 점을 찍어,
+ * 내가 어디에 있는지 사라지지 않게 한다.
+ */
+function NavSection({
+  label,
+  items,
+  view,
+  go,
+}: {
+  label: string;
+  items: MenuNode[];
+  view: ViewKey;
+  go: (k: ViewKey) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const containsActive = items.some((n) => hasView(n, view));
+
+  return (
+    <section className="mt-4">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="side-cap">
+        <span>{label}</span>
+        {!open && containsActive && (
+          <span
+            aria-label="이 구획에 지금 보고 있는 화면이 있습니다"
+            className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]"
+          />
+        )}
+        <span aria-hidden className={`ml-auto transition-transform ${open ? 'rotate-90' : ''}`}>
+          <LineIcon name="chevron" size={11} strokeWidth={2.4} />
+        </span>
+      </button>
+      {open && (
+        <div className="space-y-0.5">
+          {items.map((c) => (
+            <SideNode key={c.key ?? c.label} node={c} depth={0} view={view} go={go} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
  * 사이드바 전체 — 시안 C 구성.
  *
  * 1단(대분류)을 아코디언 버튼이 아니라 구획 제목으로 눕히고, 그 아래에 2단 항목을
  * 바로 펼쳐 놓는다. 자주 쓰는 화면까지 두 번 누르지 않고 한 번에 닿는다.
  * 3단(건강검진 > 일반검진)은 실제로 세 단계이므로 그 자리만 아코디언으로 남긴다.
- * 대분류가 없는 1단 항목(작업인원관리·위험성평가·공지사항·권한허용)은 '그 외'로 모은다.
+ * 대분류가 없는 1단 항목(작업인원관리·위험성평가·권한허용)은 '그 외'로 모은다.
  */
 function NavSections({
   menu,
@@ -301,26 +345,10 @@ function NavSections({
       )}
 
       {groups.map((g) => (
-        <section key={g.label} className="mt-5">
-          <p className="side-cap">{g.label}</p>
-          <div className="space-y-0.5">
-            {g.children!.map((c) => (
-              <SideNode key={c.key ?? c.label} node={c} depth={0} view={view} go={go} />
-            ))}
-          </div>
-        </section>
+        <NavSection key={g.label} label={g.label} items={g.children!} view={view} go={go} />
       ))}
 
-      {loose.length > 0 && (
-        <section className="mt-5">
-          <p className="side-cap">그 외</p>
-          <div className="space-y-0.5">
-            {loose.map((c) => (
-              <SideNode key={c.key ?? c.label} node={c} depth={0} view={view} go={go} />
-            ))}
-          </div>
-        </section>
-      )}
+      {loose.length > 0 && <NavSection label="그 외" items={loose} view={view} go={go} />}
     </>
   );
 }
@@ -665,7 +693,6 @@ export default function Page() {
               {view === 'extinguisher' && <FireExtinguisher />}
               {view === 'access' && <AccessAdmin onChanged={session.refresh} />}
               {view === 'health-followup' && <HealthFollowup />}
-              {view === 'notice' && <ComingSoon label={path[path.length - 1]} />}
               {view === 'data' && (
                 <div className="mx-auto max-w-2xl py-6">
                   <h2 className="mb-2 text-xl font-bold text-slate-800">안전관리 데이터 불러오기</h2>
@@ -726,16 +753,6 @@ function NeedData({ onGo }: { onGo: () => void }) {
       >
         데이터 관리로 이동
       </button>
-    </div>
-  );
-}
-
-function ComingSoon({ label }: { label: string }) {
-  return (
-    <div className="mx-auto max-w-md py-16 text-center">
-      <p className="text-4xl">🚧</p>
-      <p className="mt-3 font-semibold text-slate-700">{label} — 구성 예정</p>
-      <p className="mt-1 text-sm text-slate-500">이 메뉴의 세부 내용은 확정되는 대로 채워집니다.</p>
     </div>
   );
 }

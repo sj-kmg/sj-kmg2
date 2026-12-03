@@ -269,13 +269,25 @@ button:not(:disabled):active { transform: scale(0.97); }
    시안 C 구성: 1단(안전관리·공무관리·그 외)은 누르는 버튼이 아니라
    '구획 제목'이고, 실제로 누르는 항목은 2단부터다.
    ============================================================ */
-/* 구획 제목 */
+/* 구획 제목 — 누르면 접힌다. 왼쪽 들여쓰기는 padding 으로 줘서
+   마우스를 올렸을 때 바탕이 줄 전체를 덮게 한다 (margin 이면 왼쪽이 비어 어색하다). */
 .side-cap {
-  margin: 0 0 0.375rem 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  margin: 0 0 0.375rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+  border-radius: 10px;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #6c83a3;
+  text-align: left;
+}
+button.side-cap:hover {
+  color: #33507a;
+  background: rgba(255, 255, 255, 0.72);
 }
 .side-link {
   display: flex;

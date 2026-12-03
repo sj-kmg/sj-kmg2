@@ -25,7 +25,7 @@
  *   sj-v3 — 유리 관제탑 테마 (2026-12-03)
  *   sj-v4 — 유리 관제탑 배치 (전체폭 상단바·투명 사이드바·7/5 격자, 2026-12-04)
  */
-const VERSION = 'sj-v4';
+const VERSION = 'sj-v5';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 

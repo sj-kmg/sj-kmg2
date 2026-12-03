@@ -111,9 +111,7 @@ export default function MainHome({
           <OpsCalendar selected={date} onSelect={setDate} />
         </Panel>
 
-        {/* ── 교육·자격 ─────────────────────────────────────
-           왼쪽은 '전체가 얼마나 차 있나'(유리판), 오른쪽은 '지금 누구를 챙겨야 하나'(명단).
-           둘 다 collectEducationStatus 한 곳에서 나오므로 기준이 어긋나지 않는다. */}
+        {/* ── 교육 레이어·날씨 ─────────────────────────────── */}
         <Panel
           title="교육·자격 레이어"
           icon="cap"
@@ -121,6 +119,14 @@ export default function MainHome({
           className="col-span-12 h-[320px] xl:col-span-7"
         >
           <ManageLayers />
+        </Panel>
+        <Panel title="오늘의 날씨" icon="cloud" className="col-span-12 h-[320px] xl:col-span-5">
+          <WeatherPanel />
+        </Panel>
+
+        {/* ── 공무·교육 ─────────────────────────────────────── */}
+        <Panel title="공무관리 현황" icon="folder" className="col-span-12 h-[320px] xl:col-span-7">
+          <GeneralAffairsPanel />
         </Panel>
         <Panel
           title="안전교육 현황"
@@ -140,25 +146,11 @@ export default function MainHome({
           <EducationStatusPanel />
         </Panel>
 
-        {/* ── 공무·날씨 ─────────────────────────────────────── */}
-        <Panel title="공무관리 현황" icon="folder" className="col-span-12 h-[320px] xl:col-span-7">
-          <GeneralAffairsPanel />
-        </Panel>
-        <Panel title="오늘의 날씨" icon="cloud" className="col-span-12 h-[320px] xl:col-span-5">
-          <WeatherPanel />
-        </Panel>
-
-        {/* ── 참고 정보 (비중 축소) ─────────────────────────── */}
-        <Panel title="중대재해 발생현황" icon="alert" muted className="col-span-12 h-[240px] xl:col-span-7">
+        {/* ── 참고 정보 (비중 축소) ─────────────────────────────
+           공지사항을 걷어내 짝이 없어졌으므로 한 줄을 다 쓴다.
+           제목이 긴 기사가 잘리지 않아 오히려 읽기 좋다. */}
+        <Panel title="중대재해 발생현황" icon="alert" muted className="col-span-12 h-[240px]">
           <AccidentsPanel compact />
-        </Panel>
-        <Panel title="공지사항" icon="clipboard" muted className="col-span-12 h-[240px] xl:col-span-5">
-          <div className="flex h-full min-h-20 items-center justify-center rounded-lg border-2 border-dashed border-slate-200 px-3 py-4 text-center">
-            <p className="text-xs text-slate-500">
-              공지사항이 표시될 영역입니다
-              <span className="mt-0.5 block text-[10px] text-slate-400">구성 예정</span>
-            </p>
-          </div>
         </Panel>
       </div>
     </div>
