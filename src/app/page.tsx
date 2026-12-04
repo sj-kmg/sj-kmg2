@@ -660,13 +660,7 @@ export default function Page() {
           {!ready ? null : (
             <ScreenGuard view={view}>
               {view === 'main' && (
-                <MainHome
-                  data={data}
-                  onOpenEducation={() => setView('edu-supervisor')}
-                  onOpenWorkforce={() => setView('people')}
-                  onOpenTbm={() => setView('tbm')}
-                  onOpenNearMiss={() => setView('nearmiss')}
-                />
+                <MainHome onOpenEducation={() => setView('edu-supervisor')} />
               )}
               {view === 'ledgers' && (data ? <Ledgers data={data} /> : <NeedData onGo={() => setView('data')} />)}
               {view === 'tbm' && <TbmLog data={data} />}

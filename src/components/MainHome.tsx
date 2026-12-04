@@ -1,12 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import type { SafetyData } from '@/lib/types';
 import LineIcon, { type IconName } from './LineIcon';
-import { useOps } from '@/lib/useOps';
 import { todayLocal } from '@/lib/workforce';
 import OpsCalendar from './OpsCalendar';
-import SiteBoard from './SiteBoard';
 import WeatherPanel from './WeatherPanel';
 import AccidentsPanel from './AccidentsPanel';
 import EducationStatusPanel from './EducationStatusPanel';
@@ -14,100 +11,25 @@ import ManageLayers from './ManageLayers';
 import GeneralAffairsPanel from './GeneralAffairsPanel';
 
 /**
- * 메인 화면 — "오늘 어느 현장에서 · 누가 지휘하고 · 누가 몇 명 일하는가"를 축으로 구성한다.
+ * 메인 화면 — 캘린더 → 교육·날씨 → 공무·교육 → (작게) 중대재해.
  *
- * 숫자 카드 → 현장 보드·캘린더 → 교육 → 공무·날씨 → (작게) 중대재해·공지.
- * 큰 판을 왼쪽(7), 좁은 판을 오른쪽(5)에 두는 리듬을 끝까지 지킨다.
+ * 큰 판을 왼쪽(7), 좁은 판을 오른쪽(5)에 두는 리듬을 지킨다.
+ *
+ * 숫자 카드 네 장(가동 현장·투입 인원·TBM 실시·아차사고)과 [현장 운영 보드]는
+ * 2026-12-04에 걷어냈다. 같은 내용을 [작업인원관리]·[TBM일지]·[아차사고]에서
+ * 보기 때문에 메인에서는 중복이었다.
  */
-export default function MainHome({
-  onOpenEducation,
-  onOpenWorkforce,
-  onOpenTbm,
-  onOpenNearMiss,
-  data,
-}: {
-  data: SafetyData | null;
-  onOpenEducation?: () => void;
-  onOpenWorkforce?: () => void;
-  onOpenTbm?: () => void;
-  onOpenNearMiss?: () => void;
-}) {
-  const ops = useOps();
+export default function MainHome({ onOpenEducation }: { onOpenEducation?: () => void }) {
+  /* 캘린더가 고른 날짜 — 지금은 캘린더 자신의 표시(고른 날 강조)에만 쓰인다 */
   const [date, setDate] = useState(todayLocal());
-  const day = ops.dayOf(date);
-  const isToday = date === todayLocal();
-
-  const siteCount = day.sites.length;
-  const tbmDone = day.sites.filter((s) => day.tbmSites.has(s)).length;
-  const nearMiss = day.nearMisses;
 
   return (
     <div className="space-y-4">
-      {/* ── KPI ─────────────────────────────────────────────── */}
-      {/* tilt-stage: 숫자 카드 줄만 아주 살짝 눕혀 유리판이 떠 있는 느낌을 준다 */}
-      <div className="tilt-stage">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Kpi
-            label={isToday ? '오늘 가동 현장' : '가동 현장'}
-            value={siteCount}
-            unit="곳"
-            sub={siteCount > 0 ? day.sites.join(' · ') : '등록된 현장 없음'}
-            tone="blue"
-          />
-          <Kpi
-            label="투입 인원"
-            value={day.headcount}
-            unit="명"
-            sub={`직원 ${day.staff} · 인력 ${day.labor}`}
-            tone="cyan"
-          />
-          <Kpi
-            label="TBM 실시"
-            value={siteCount === 0 ? '-' : `${tbmDone}/${siteCount}`}
-            unit=""
-            sub={siteCount === 0 ? '해당 없음' : tbmDone === siteCount ? '전 현장 실시 완료' : `미실시 ${siteCount - tbmDone}곳`}
-            tone={siteCount > 0 && tbmDone < siteCount ? 'red' : 'emerald'}
-          />
-          <Kpi
-            label={isToday ? '금일 아차사고' : '아차사고 발생'}
-            value={nearMiss.length}
-            unit="건"
-            sub={
-              nearMiss.length > 0
-                ? nearMiss.map((n) => n.place || n.finder || '장소 미기재').join(' · ')
-                : '접수된 아차사고 없음'
-            }
-            tone={nearMiss.length > 0 ? 'red' : 'emerald'}
-            onClick={onOpenNearMiss}
-          />
-        </div>
-      </div>
-
-      {/* ── 현장·인원 관리 ───────────────────────────────────── */}
       <div className="grid grid-cols-12 gap-4">
-        <Panel
-          title="현장 운영 보드"
-          icon="building"
-          hint={isToday ? 'LIVE' : '조회'}
-          live={isToday}
-          caption={siteCount > 0 ? `${siteCount}곳 · ${day.headcount}명` : undefined}
-          className="col-span-12 h-[430px] xl:col-span-7"
-        >
-          <SiteBoard
-            ops={ops}
-            date={date}
-            onDateChange={setDate}
-            onOpenWorkforce={onOpenWorkforce}
-            onOpenTbm={onOpenTbm}
-          />
-        </Panel>
-
-        <Panel
-          title="현장·인원 캘린더"
-          icon="calendar"
-          caption="날짜 선택"
-          className="col-span-12 xl:col-span-5 xl:h-[430px]"
-        >
+        {/* ── 캘린더 ───────────────────────────────────────────
+           [현장 운영 보드]를 걷어내 짝이 없어졌으므로 한 줄을 다 쓴다.
+           폭이 넓어진 만큼 날짜 칸이 커져 공휴일·오늘이 멀리서도 읽힌다. */}
+        <Panel title="현장·인원 캘린더" icon="calendar" caption="오늘 · 공휴일" className="col-span-12">
           <OpsCalendar selected={date} onSelect={setDate} />
         </Panel>
 
@@ -155,86 +77,6 @@ export default function MainHome({
       </div>
     </div>
   );
-}
-
-/* ---------------- KPI 타일 ---------------- */
-
-/*
-   숫자 카드의 색 묶음 — 유리 관제탑 테마.
-   흰 유리면 위에 올라가므로 숫자는 진한 먹색을 쓰고, 색은 라벨 앞의 점으로만 낸다
-   (다크에서 쓰던 네온 글자색은 밝은 면에서 2:1 수준이라 읽히지 않는다).
-*/
-const TONE: Record<string, { text: string; dot: string }> = {
-  blue: { text: '#0f2440', dot: '#0d6e8c' },
-  cyan: { text: '#0f2440', dot: '#0b9488' },
-  emerald: { text: '#0f2440', dot: '#0f7a52' },
-  red: { text: '#9c1f3e', dot: '#be3455' },
-  amber: { text: '#7a4a17', dot: '#b45309' },
-  slate: { text: '#0f2440', dot: '#51688a' },
-};
-
-/**
- * 숫자 카드 — 시안 C 비율.
- * 띠·아이콘을 걷고, 카드 한 장에 '점 + 라벨 / 큰 숫자 + 단위 / 한 줄 설명'만 남긴다.
- * 숫자를 키운 만큼 멀리서도 읽히고, 설명 줄은 두 줄까지 보여 현장 이름이 잘리지 않는다.
- */
-function Kpi({
-  label,
-  value,
-  unit,
-  sub,
-  tone = 'blue',
-  onClick,
-}: {
-  label: string;
-  value: string | number;
-  unit?: string;
-  sub?: string;
-  tone?: keyof typeof TONE | string;
-  onClick?: () => void;
-}) {
-  const t = TONE[tone] ?? TONE.blue;
-  const body = (
-    <>
-      <div className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className="h-[7px] w-[7px] shrink-0 rounded-full"
-          style={{ background: t.dot, boxShadow: `0 0 0 4px ${t.dot}22` }}
-        />
-        <p className="truncate text-xs font-semibold text-slate-500">{label}</p>
-        {onClick && (
-          <span aria-hidden className="ml-auto shrink-0 text-slate-400">
-            <LineIcon name="chevron" size={13} strokeWidth={2} />
-          </span>
-        )}
-      </div>
-      <p className="mt-3 flex items-baseline gap-1.5 font-mono">
-        <span
-          className="text-[32px] font-bold leading-[0.9] tracking-[-0.04em] md:text-[38px] xl:text-[44px]"
-          style={{ color: t.text }}
-        >
-          {value}
-        </span>
-        {unit && <span className="text-[13px] font-semibold text-slate-500">{unit}</span>}
-      </p>
-      {sub && (
-        <p className="mt-2.5 line-clamp-2 text-[11.5px] leading-snug text-slate-500" title={sub}>
-          {sub}
-        </p>
-      )}
-    </>
-  );
-  const cls =
-    'panel-lit lift relative overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 pb-5 pt-4 shadow-sm';
-  if (onClick) {
-    return (
-      <button onClick={onClick} className={`${cls} text-left`}>
-        {body}
-      </button>
-    );
-  }
-  return <section className={cls}>{body}</section>;
 }
 
 /* ---------------- 공통 패널 ---------------- */
