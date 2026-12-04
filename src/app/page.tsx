@@ -12,7 +12,6 @@ import TbmLog from '@/components/TbmLog';
 import NearMissReport from '@/components/NearMissReport';
 import WorkforceLog from '@/components/WorkforceLog';
 import SupervisorSheet from '@/components/SupervisorSheet';
-import RiskAssessment from '@/components/RiskAssessment';
 import ChemicalAccess from '@/components/ChemicalAccess';
 import YnccWorkers from '@/components/YnccWorkers';
 import YnccVehicles from '@/components/YnccVehicles';
@@ -53,7 +52,6 @@ type ViewKey =
   | 'equipment-check'
   | 'labor-roster'
   | 'extinguisher'
-  | 'risk-assess'
   | 'people'
   | 'access'
   | 'data'
@@ -680,7 +678,6 @@ export default function Page() {
               {view === 'annual-plan' && <AnnualPlan />}
               {view === 'card' && <AccessPass />}
               {view === 'yncc-vehicle' && <YnccVehicles />}
-              {view === 'risk-assess' && <RiskAssessment />}
               {view === 'search' && <SearchResults query={query} onNavigate={(v) => go(v as ViewKey)} />}
               {view === 'health-general' && <HealthCheckSheet kind="general" />}
               {view === 'health-special' && <HealthCheckSheet kind="special" />}

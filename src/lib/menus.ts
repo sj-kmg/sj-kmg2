@@ -20,7 +20,6 @@ export const VIEWABLE_MENUS: MenuDef[] = [
   { key: 'tbm', label: 'TBM일지', types: ['tbm'] },
   { key: 'nearmiss', label: '아차사고', types: ['nearmiss'] },
   { key: 'people', label: '작업인원관리', types: ['workforce'] },
-  { key: 'risk-assess', label: '위험성평가', types: ['risk'] },
   { key: 'annual-plan', label: '공무연간계획', types: ['annual-plan', 'annual-plan-tasks'] },
   { key: 'health-general', label: '건강검진(일반)', types: ['health'] },
   { key: 'health-special', label: '건강검진(특수)', types: ['health'] },

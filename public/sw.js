@@ -24,8 +24,9 @@
  * 서버에서 사라져 있어 글자만 덩그러니 나오는 화면을 보게 된다.
  *   sj-v3 — 유리 관제탑 테마 (2026-12-03)
  *   sj-v4 — 유리 관제탑 배치 (전체폭 상단바·투명 사이드바·7/5 격자, 2026-12-04)
+ *   sj-v5 — 자리 교체·구획 접기·공지사항 삭제 (2026-12-04)
  */
-const VERSION = 'sj-v5';
+const VERSION = 'sj-v6';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 

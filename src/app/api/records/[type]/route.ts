@@ -14,7 +14,6 @@ const TYPES = new Set([
   'tbm',
   'nearmiss',
   'workforce',
-  'risk',
   'yncc-workers',
   'yncc-vehicles',
   'chem-workers',

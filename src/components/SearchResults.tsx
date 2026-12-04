@@ -25,14 +25,6 @@ interface SearchGroup {
   items: SearchItem[];
 }
 
-interface RiskEntryLite {
-  id: string;
-  company?: string;
-  workName?: string;
-  assessor?: string;
-  rows?: { step?: string; hazard?: string; action?: string }[];
-}
-
 interface NearMissLite {
   id: string;
   datetime?: string;
@@ -91,7 +83,6 @@ const MENU_INDEX: { label: string; path: string; view: string; keywords: string 
     view: 'extinguisher',
     keywords: '소화기 점검 본사 차량 비치 분말소화기',
   },
-  { label: '위험성평가', path: '위험성평가', view: 'risk-assess', keywords: '위험 평가 빈도 강도' },
   { label: '작업인원관리', path: '작업인원관리', view: 'people', keywords: '인원 출력' },
   { label: '인력관리', path: '공무관리 › 인력관리', view: 'labor-roster', keywords: '인력 공영 개미 여수 여천 당근 특수검진 유해화학물질 YNCC' },
 ];
@@ -147,12 +138,11 @@ export default function SearchResults({
       }
 
       // 3) 입력 시트 (유해화학물질·YNCC 직원/인력)
-      const [chemWs, ynccWs, cards, vehicles, risks, nearmiss] = await Promise.all([
+      const [chemWs, ynccWs, cards, vehicles, nearmiss] = await Promise.all([
         listEntriesSilently<EduSheetWorker>('chem-workers', CHEM_WORKERS_KEY),
         listEntriesSilently<EduSheetWorker>('yncc-workers', YNCC_WORKERS_KEY),
         listEntriesSilently<AccessCard>('cards', CARDS_KEY),
         listEntriesSilently<YnccVehicle>('yncc-vehicles', YNCC_VEHICLES_KEY),
-        listEntriesSilently<RiskEntryLite>('risk', 'sj-risk:v1'),
         listEntriesSilently<NearMissLite>('nearmiss', 'sj-nearmiss:v1'),
       ]);
 
@@ -211,16 +201,6 @@ export default function SearchResults({
             title: v.plate,
             sub: `등록자 ${v.registrant} · ${v.regDate}`,
             view: 'yncc-vehicle',
-          });
-        }
-      }
-      for (const r of risks) {
-        const rowHit = (r.rows ?? []).some((x) => hit(x.step) || hit(x.hazard) || hit(x.action));
-        if (hit(r.company) || hit(r.workName) || hit(r.assessor) || rowHit) {
-          push('위험성평가', 'risk-assess', {
-            title: `${r.company || '업체 미기재'} — ${r.workName || '공사명 미기재'}`,
-            sub: r.assessor ? `평가자 ${r.assessor}` : undefined,
-            view: 'risk-assess',
           });
         }
       }

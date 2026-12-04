@@ -7,7 +7,6 @@ export type LogType =
   | 'tbm'
   | 'nearmiss'
   | 'workforce'
-  | 'risk'
   | 'yncc-workers'
   | 'yncc-vehicles'
   | 'chem-workers'
@@ -219,52 +218,4 @@ export async function extractDocFields(dataUrl: string, hint?: string): Promise<
   } catch {
     return null;
   }
-}
-
-/** AI가 생성한 위험성평가 항목 */
-export interface AiRiskRow {
-  step: string;
-  hazard: string;
-  measure: string;
-  freq1: number;
-  sev1: number;
-  action: string;
-  freq2: number;
-  sev2: number;
-  timing: string;
-}
-
-/** AI 생성 실패 — 서버가 알려준 원인 코드·상세를 담는다 */
-export class RiskAiError extends SyncError {
-  code: string;
-  detail: string;
-  constructor(status: number, code: string, detail: string) {
-    super(status);
-    this.code = code;
-    this.detail = detail;
-  }
-}
-
-/** 작업 사진으로 위험성평가 초안 생성 (Vercel AI Gateway — 배포 환경 전용) */
-export async function generateRiskRows(photos: string[], context: string): Promise<AiRiskRow[]> {
-  const pass = getPasscode();
-  const res = await fetch('/api/risk-ai', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(pass ? { 'x-passcode': pass } : {}) },
-    body: JSON.stringify({ photos, context }),
-  });
-  if (!res.ok) {
-    let code = '';
-    let detail = '';
-    try {
-      const j = (await res.json()) as { error?: string; detail?: string };
-      code = j.error ?? '';
-      detail = j.detail ?? '';
-    } catch {
-      // 본문 없는 오류(504 등)는 상태코드만 전달
-    }
-    throw new RiskAiError(res.status, code, detail);
-  }
-  const data = (await res.json()) as { rows: AiRiskRow[] };
-  return data.rows ?? [];
 }
